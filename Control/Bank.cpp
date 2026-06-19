@@ -74,6 +74,13 @@ bool Bank::isCpfRegistered(const std::string& cpf) const {
     return false;
 }
 
+std::shared_ptr<Account> Bank::findAccountByCpf(const std::string& cpf) const {
+    for (const auto& acc : accounts) {
+        if (acc->getClient()->getCpf() == cpf) return acc;
+    }
+    return nullptr;
+}
+
 int Bank::createAccount(const std::string& name, const std::string& cpf, int type, double initialDeposit, const std::string& password, double income) {
     int number = 1000 + accounts.size(); 
     auto client = std::make_shared<Client>(name, cpf);
@@ -98,10 +105,10 @@ int Bank::createAccount(const std::string& name, const std::string& cpf, int typ
 
         accounts.push_back(std::make_shared<CurrentAccount>(number, initialDeposit, client, hash, specialAttr, tier, income));
     } else {
-        if (tier == 5) specialAttr = 0.10;       
-        else if (tier == 4) specialAttr = 0.08;  
-        else if (tier == 3) specialAttr = 0.06;  
-        else specialAttr = 0.05;                 
+        if (tier == 5) specialAttr = 0.01;       
+        else if (tier == 4) specialAttr = 0.008;  
+        else if (tier == 3) specialAttr = 0.006;  
+        else specialAttr = 0.005;                 
 
         accounts.push_back(std::make_shared<SavingAccount>(number, initialDeposit, client, hash, specialAttr, tier, income));
     }

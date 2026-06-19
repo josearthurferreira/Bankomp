@@ -174,7 +174,25 @@ void InterfaceTUI::runRegisterScreen() {
         std::regex cpfRegex(R"(\d{3}\.\d{3}\.\d{3}-\d{2})");
         if (!std::regex_match(cpf, cpfRegex)) { msg = "Erro: CPF inválido. Use XXX.XXX.XXX-XX"; return; }
         if (!validateCPFMath(cpf)) { msg = "Erro: CPF matematicamente inválido!"; return; }
-        if (bank->isCpfRegistered(cpf)) { msg = "Erro: Este CPF já possui uma conta!"; return; }
+        if (bank->isCpfRegistered(cpf)) {
+            auto existingAcc = bank->findAccountByCpf(cpf);
+            
+            if (existingAcc) {
+                std::string existingName = existingAcc->getClient()->getName();
+                int existingType = existingAcc->getType();
+                int tuiType = type_selected + 1; 
+
+                if (existingName != name) {
+                    msg = "Erro: Este CPF já está associado a outro nome (" + existingName + ").";
+                    return;
+                } 
+                else if (existingType == tuiType) {
+                    std::string typeStr = (tuiType == 1) ? "Corrente" : "Poupança";
+                    msg = "Erro: Você já possui uma conta " + typeStr + " vinculada a este CPF.";
+                    return;
+                }
+            }
+        }
         if (!validatePasswordRules(password)) { msg = "Erro: Senha deve ter 8-15 caracteres (letras e números)."; return; }
         if (password != confirm_password) { msg = "Erro: As senhas não coincidem!"; return; }
 

@@ -19,6 +19,7 @@ public:
     std::shared_ptr<Account> findAccount(int number);
     bool transfer(int fromNumber, int toNumber, double amount);
     bool isCpfRegistered(const std::string& cpf) const;
+    std::shared_ptr<Account> findAccountByCpf(const std::string& cpf) const;
 };
 
 #endif
